@@ -8,7 +8,7 @@ use PDO;
 final class Controle
 {
     /**
-     * Applique la procédure de contrôle de la demande (§2.4, R1 à R4 et R2).
+     * Applique la procédure de contrôle de la demande (§2.4, R1 à R4, R7 et R2).
      *
      * @return list<string> Liste des refus à afficher.
      */
@@ -17,6 +17,12 @@ final class Controle
         $erreurs = Validation::verifier($db, $demande, $jour);
         if ($erreurs !== []) {
             return $erreurs;
+        }
+
+        $nuits = Dates::ecartJours($demande['arrivee'], $demande['depart']);
+        $minimum = Saison::sejourMinimal($demande['arrivee'], $demande['depart']);
+        if ($nuits < $minimum) {
+            $erreurs[] = "Séjour minimal : {$minimum} nuits pour cette période.";
         }
 
         if (!Disponibilite::estLibre(
@@ -29,7 +35,6 @@ final class Controle
             $erreurs[] = 'Le bungalow est occupé ou fermé sur cette période.';
         }
 
-        // R7 ici.
         return $erreurs;
     }
 }
