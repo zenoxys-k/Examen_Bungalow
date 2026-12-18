@@ -1,8 +1,8 @@
 # Journal de bord individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** RAMERISON Kiady Ny Avotra
+**Numéro étudiant :** ETU004145
+**Binôme avec :** TIANARIVO Ndroso Zanaky Ny Aina (ETU004331)
 
 ## Mode d'emploi
 
@@ -17,10 +17,20 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | | | | | | |
-| 2 | | | | | | |
-| 3 | | | | | | |
+| 1 | 18/12 12h06 | 0 | Projet de départ (K0.1) | `dcbaeaf` | — (initialisation) | Base du TP ajoutée au dépôt |
+| 2 | 18/12 12h10 | 0 | Ajout du plan de travail todo.md (K0.1) | `8e7fed3` | — (documentation) | Répartition et jalons du binôme consignés |
+| 3 | 18/12 12h55 | 0 | Squelette des classes et zones de routes (K0.3) | `d748dbc` | `tests/exemple.php` : 2 contrôles OK ; page d'accueil affichée | Signatures communes posées ; aucune règle métier ajoutée |
+| 4 | 18/12 13h07 | 1 | Validation stricte des dates (R1, K1.1) | `bbd4ee8` | `tests/validation.php` : 7 contrôles OK | 30 février, format `2027-2-5`, arrivée passée et jour invalide refusés ; première version : `1b13d6f` |
+| 5 | 18/12 13h13 | 1 | Capacité, adulte, durée et bungalow inconnu (R3, R4, K1.2) | `941708b` | `tests/validation.php` : 15 contrôles OK | Arrondi des enfants par `intdiv`, refus cumulés ; première version : `57545f7` |
+| 6 | 18/12 13h18 | 1 | Orchestration et route `POST /devis` (K1.3) | `af97e63` | POST valide : « Demande acceptable. » | Route courte ; disponibilité encore provisoire ; première version : `aedb093` |
+| 7 | 18/12 13h21 | 1 | Jeux d'essai de validation (K1.4) | `4876ef3` | `tests/niveau1_validation.php` : 15 contrôles OK | 8 scénarios, dont date invalide via `curl` ; première version : `a70aabb` |
+| 8 | 18/12 13h46 | 2 | Coefficient de saison par nuit (R5, K2.1) | `ce1e42b` | `tests/saison.php` : 14 contrôles OK | Bornes inclusives ; fin d'année testée avec « ou » |
+| 9 | 18/12 13h55 | 2 | Prix nuit par nuit, week-end et arrondi entier (R6, K2.2) | `00a48d2` | `tests/saison.php` : 23 contrôles OK | Vendredi haute saison : 324 000 Ar ; détail et somme vérifiés |
+| 10 | 18/12 14h06 | 2 | Détection de haute saison et séjour minimal (R7, K2.3) | `5779e32` | `tests/saison.php` : 24 contrôles OK | Toutes les nuits examinées ; Noël prévaut sur la haute saison |
+| 11 | 18/12 14h09 | 2 | Contrôle R7 dans la procédure de demande (K2.4) | `3708cf9` | `tests/niveau2_minimal.php` : 6 contrôles OK | R7 et R2 peuvent se cumuler ; validation invalide arrêtée en amont |
+| 12 | 18/12 14h26 | 2 | Relecture R2.K et corrections des remises/tarifs | `34efedc` | `remise.php` : 22 ; `tarif.php` : 16 ; `devis.php` : 74 contrôles OK | Fidélité normalisée, taxe plafonnée, remises non cumulées ; arrondis entiers |
+| 13 | 18/12 14h35 | 2 | Suite à la relecture R2.N : corrections saison et contrôle | `ef4a689` | `tests/saison.php` : 32 contrôles OK ; contrôle R7/R2 vérifié en mémoire | Noël après une nuit haute, demande invalide et refus combinés vérifiés |
+| 14 | 18/12 15h31 | 0 | Création du journal individuel (K0.2) | `092bafa` | — (document) | Journal ajouté au dépôt ; cette mise à jour rétrospective sera enregistrée au prochain commit |
 
 ## Relectures croisées
 
@@ -28,14 +38,14 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | — | R1.K (relecture de la disponibilité) non documentée dans les commits consultés | — |
+| 2 | `9fd7569`, `9e2fa80`, `256bfe3` ; `00a48d2`, `5779e32`, `3708cf9` | R2.K : fidélité/choix et taxe incomplets ; R2.N : R7 et son branchement incomplets | `34efedc`, `ef4a689` |
+| 3 | — | Relecture R3.K non réalisée/documentée à cette date | — |
 
 ## Étiquettes de fin de niveau posées par moi
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
-| 2 | `niveau-2` | |
-| 3 | `niveau-3` | |
+| 1 | `niveau-1` | Non trouvée dans les étiquettes Git |
+| 2 | `niveau-2` | Présente sur `ef4a689` ; niveau attribué à Ndroso dans todo.md |
+| 3 | `niveau-3` | Non posée à cette date |
