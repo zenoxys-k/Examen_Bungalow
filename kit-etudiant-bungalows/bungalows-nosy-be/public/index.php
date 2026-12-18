@@ -5,6 +5,10 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Annulation;
+use Bungalows\Controle;
+use Bungalows\Devis;
+use Bungalows\Reservation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -52,9 +56,12 @@ function jourDuFormulaire(): string
 
 Flight::route('GET /', fn () => page());
 
-// À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
-//   POST /reserver       enregistre la réservation
-//   POST /annuler/@id    annule une réservation
+// ===== ROUTE POST /devis (Kiady niveau 1, Ndroso niveau 2) =====
+
+
+// ===== ROUTE POST /reserver (Ndroso niveau 3) =====
+
+
+// ===== ROUTE POST /annuler/@id (Kiady niveau 3) =====
 
 Flight::start();
