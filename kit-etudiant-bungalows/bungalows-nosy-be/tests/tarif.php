@@ -6,6 +6,20 @@ require __DIR__ . '/outil.php';
 
 use Bungalows\Tarif;
 
+foreach ([
+    [2, 3, 12000],
+    [2, 7, 28000],
+    [2, 10, 28000],
+    [3, 5, 30000],
+    [2, 0, 0],
+] as [$adultes, $nuits, $attendu]) {
+    controle(
+        "taxe pour $adultes adulte(s) et $nuits nuit(s)",
+        $attendu,
+        Tarif::taxe($adultes, $nuits)
+    );
+}
+
 $jour = '2026-12-18';
 foreach ([
     [612000, '2027-02-04', 184000],

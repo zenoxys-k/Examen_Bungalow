@@ -7,8 +7,14 @@ use PDO;
 
 final class Remise
 {
-    private const LONGUE_DUREE_7_NUITS = 10;
-    private const LONGUE_DUREE_14_NUITS = 15;
+    private const LONGUE_DUREE_SEUIL_7_NUITS = 7;
+    private const LONGUE_DUREE_TAUX_7_NUITS = 10;
+    private const LONGUE_DUREE_SEUIL_14_NUITS = 14;
+    private const LONGUE_DUREE_TAUX_14_NUITS = 15;
+    private const FIDELITE_SEUIL_2_SEJOURS = 2;
+    private const FIDELITE_TAUX_2_SEJOURS = 5;
+    private const FIDELITE_SEUIL_5_SEJOURS = 5;
+    private const FIDELITE_TAUX_5_SEJOURS = 8;
 
     /**
      * Retourne le pourcentage de remise pour un long séjour (R8).
@@ -18,11 +24,11 @@ final class Remise
     public static function longueDuree(int $nuits): int
     {
         // R8 : le taux augmente à partir de 7 puis de 14 nuits.
-        if ($nuits >= 14) {
-            return self::LONGUE_DUREE_14_NUITS;
+        if ($nuits >= self::LONGUE_DUREE_SEUIL_14_NUITS) {
+            return self::LONGUE_DUREE_TAUX_14_NUITS;
         }
-        if ($nuits >= 7) {
-            return self::LONGUE_DUREE_7_NUITS;
+        if ($nuits >= self::LONGUE_DUREE_SEUIL_7_NUITS) {
+            return self::LONGUE_DUREE_TAUX_7_NUITS;
         }
 
         return 0;
@@ -35,7 +41,27 @@ final class Remise
      */
     public static function fidelite(PDO $db, string $email, string $jour): int
     {
-        throw new \LogicException('À implémenter');
+        $requete = $db->prepare(
+            "SELECT COUNT(*)
+             FROM reservation
+             WHERE statut = 'CONFIRMEE'
+               AND depart <= :jour
+               AND LOWER(TRIM(email)) = LOWER(TRIM(:email))"
+        );
+        $requete->execute([
+            'jour' => $jour,
+            'email' => $email,
+        ]);
+        $sejoursTermines = (int) $requete->fetchColumn();
+
+        if ($sejoursTermines >= self::FIDELITE_SEUIL_5_SEJOURS) {
+            return self::FIDELITE_TAUX_5_SEJOURS;
+        }
+        if ($sejoursTermines >= self::FIDELITE_SEUIL_2_SEJOURS) {
+            return self::FIDELITE_TAUX_2_SEJOURS;
+        }
+
+        return 0;
     }
 
     /**
@@ -45,7 +71,20 @@ final class Remise
      */
     public static function choisir(int $nuits, int $pctFidelite, bool $hauteSaison): array
     {
-        throw new \LogicException('À implémenter');
+        $pctLongueDuree = self::longueDuree($nuits);
+        if ($hauteSaison) {
+            $pctFidelite = 0;
+        }
+
+        if ($pctLongueDuree >= $pctFidelite) {
+            if ($pctLongueDuree > 0) {
+                return ['type' => 'longue durée', 'pct' => $pctLongueDuree];
+            }
+
+            return ['type' => 'aucune', 'pct' => 0];
+        }
+
+        return ['type' => 'fidélité', 'pct' => $pctFidelite];
     }
 
     /**

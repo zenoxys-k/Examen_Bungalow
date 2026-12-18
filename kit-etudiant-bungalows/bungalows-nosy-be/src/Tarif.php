@@ -8,6 +8,8 @@ final class Tarif
     private const POURCENTAGE_ACOMPTE = 30;
     private const SEUIL_ACOMPTE_JOURS = 7;
     private const MILLIER = 1000;
+    private const TAXE_PAR_ADULTE_PAR_NUIT = 2000;
+    private const NUITS_TAXABLES_MAX = 7;
 
     /**
      * Calcule la taxe de séjour des adultes, limitée aux sept premières nuits (R11).
@@ -16,7 +18,7 @@ final class Tarif
      */
     public static function taxe(int $adultes, int $nuits): int
     {
-        throw new \LogicException('À implémenter');
+        return $adultes * min($nuits, self::NUITS_TAXABLES_MAX) * self::TAXE_PAR_ADULTE_PAR_NUIT;
     }
 
     /**

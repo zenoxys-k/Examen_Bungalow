@@ -13,6 +13,10 @@ final class Saison
     private const MOYENNE_JUILLET_FIN = '07-14';
     private const MOYENNE_SEPTEMBRE_DEBUT = '09-16';
     private const MOYENNE_NOVEMBRE_FIN = '11-30';
+    private const COEFFICIENT_SEMAINE = 100;
+    private const COEFFICIENT_WEEKEND = 120;
+    private const DIVISEUR_PRIX = 10000;
+    private const MOITIE_DIVISEUR_PRIX = 5000;
 
     /**
      * Retourne le coefficient saisonnier d'une nuit (R5).
@@ -58,7 +62,20 @@ final class Saison
      */
     public static function prixNuit(int $prixBase, string $nuit): int
     {
-        throw new \LogicException('À implémenter');
+        $date = Dates::lire($nuit);
+        if ($date === null) {
+            throw new \InvalidArgumentException('Date de nuit invalide.');
+        }
+
+        $jourSemaine = (int) $date->format('N');
+        $weekend = in_array($jourSemaine, [5, 6], true)
+            ? self::COEFFICIENT_WEEKEND
+            : self::COEFFICIENT_SEMAINE;
+
+        return intdiv(
+            $prixBase * self::coefficient($nuit) * $weekend + self::MOITIE_DIVISEUR_PRIX,
+            self::DIVISEUR_PRIX
+        );
     }
 
     /**
@@ -68,7 +85,12 @@ final class Saison
      */
     public static function detail(int $prixBase, string $arrivee, string $depart): array
     {
-        throw new \LogicException('À implémenter');
+        $detail = [];
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            $detail[] = [$nuit, self::prixNuit($prixBase, $nuit)];
+        }
+
+        return $detail;
     }
 
     /**
@@ -78,7 +100,13 @@ final class Saison
      */
     public static function contientHauteSaison(string $arrivee, string $depart): bool
     {
-        throw new \LogicException('À implémenter');
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            if (self::estHaute($nuit)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
