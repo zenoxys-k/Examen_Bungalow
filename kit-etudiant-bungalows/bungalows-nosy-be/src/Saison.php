@@ -13,10 +13,16 @@ final class Saison
     private const MOYENNE_JUILLET_FIN = '07-14';
     private const MOYENNE_SEPTEMBRE_DEBUT = '09-16';
     private const MOYENNE_NOVEMBRE_FIN = '11-30';
-    private const COEFFICIENT_SEMAINE = 100;
-    private const COEFFICIENT_WEEKEND = 120;
+    private const COEFFICIENT_STANDARD = 100;
+    private const COEFFICIENT_MAJORE = 120;
+    private const COEFFICIENT_HAUTE = 150;
     private const DIVISEUR_PRIX = 10000;
     private const MOITIE_DIVISEUR_PRIX = 5000;
+    private const NOEL_DEBUT = '12-24';
+    private const NOEL_FIN = '01-01';
+    private const SEJOUR_MIN_STANDARD = 1;
+    private const SEJOUR_MIN_HAUTE = 3;
+    private const SEJOUR_MIN_NOEL = 5;
 
     /**
      * Retourne le coefficient saisonnier d'une nuit (R5).
@@ -32,17 +38,17 @@ final class Saison
             || $moisJour >= self::HAUTE_DECEMBRE_DEBUT
             || $moisJour <= self::HAUTE_JANVIER_FIN
         ) {
-            return 150;
+            return self::COEFFICIENT_HAUTE;
         }
 
         if (
             ($moisJour >= self::MOYENNE_MAI_DEBUT && $moisJour <= self::MOYENNE_JUILLET_FIN)
             || ($moisJour >= self::MOYENNE_SEPTEMBRE_DEBUT && $moisJour <= self::MOYENNE_NOVEMBRE_FIN)
         ) {
-            return 120;
+            return self::COEFFICIENT_MAJORE;
         }
 
-        return 100;
+        return self::COEFFICIENT_STANDARD;
     }
 
     /**
@@ -52,7 +58,7 @@ final class Saison
      */
     public static function estHaute(string $nuit): bool
     {
-        return self::coefficient($nuit) === 150;
+        return self::coefficient($nuit) === self::COEFFICIENT_HAUTE;
     }
 
     /**
@@ -69,8 +75,8 @@ final class Saison
 
         $jourSemaine = (int) $date->format('N');
         $weekend = in_array($jourSemaine, [5, 6], true)
-            ? self::COEFFICIENT_WEEKEND
-            : self::COEFFICIENT_SEMAINE;
+            ? self::COEFFICIENT_MAJORE
+            : self::COEFFICIENT_STANDARD;
 
         return intdiv(
             $prixBase * self::coefficient($nuit) * $weekend + self::MOITIE_DIVISEUR_PRIX,
@@ -116,6 +122,26 @@ final class Saison
      */
     public static function sejourMinimal(string $arrivee, string $depart): int
     {
-        throw new \LogicException('À implémenter');
+        $contientNoel = false;
+        $contientHauteSaison = false;
+
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            $moisJour = substr($nuit, 5);
+            if ($moisJour >= self::NOEL_DEBUT || $moisJour <= self::NOEL_FIN) {
+                $contientNoel = true;
+            }
+            if (self::estHaute($nuit)) {
+                $contientHauteSaison = true;
+            }
+        }
+
+        if ($contientNoel) {
+            return self::SEJOUR_MIN_NOEL;
+        }
+        if ($contientHauteSaison) {
+            return self::SEJOUR_MIN_HAUTE;
+        }
+
+        return self::SEJOUR_MIN_STANDARD;
     }
 }
