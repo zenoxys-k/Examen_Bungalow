@@ -5,6 +5,15 @@ namespace Bungalows;
 
 final class Saison
 {
+    private const HAUTE_JUILLET_DEBUT = '07-15';
+    private const HAUTE_SEPTEMBRE_FIN = '09-15';
+    private const HAUTE_DECEMBRE_DEBUT = '12-15';
+    private const HAUTE_JANVIER_FIN = '01-05';
+    private const MOYENNE_MAI_DEBUT = '05-01';
+    private const MOYENNE_JUILLET_FIN = '07-14';
+    private const MOYENNE_SEPTEMBRE_DEBUT = '09-16';
+    private const MOYENNE_NOVEMBRE_FIN = '11-30';
+
     /**
      * Retourne le coefficient saisonnier d'une nuit (R5).
      *
@@ -12,7 +21,24 @@ final class Saison
      */
     public static function coefficient(string $nuit): int
     {
-        throw new \LogicException('À implémenter');
+        $moisJour = substr($nuit, 5);
+
+        if (
+            ($moisJour >= self::HAUTE_JUILLET_DEBUT && $moisJour <= self::HAUTE_SEPTEMBRE_FIN)
+            || $moisJour >= self::HAUTE_DECEMBRE_DEBUT
+            || $moisJour <= self::HAUTE_JANVIER_FIN
+        ) {
+            return 150;
+        }
+
+        if (
+            ($moisJour >= self::MOYENNE_MAI_DEBUT && $moisJour <= self::MOYENNE_JUILLET_FIN)
+            || ($moisJour >= self::MOYENNE_SEPTEMBRE_DEBUT && $moisJour <= self::MOYENNE_NOVEMBRE_FIN)
+        ) {
+            return 120;
+        }
+
+        return 100;
     }
 
     /**
@@ -22,7 +48,7 @@ final class Saison
      */
     public static function estHaute(string $nuit): bool
     {
-        throw new \LogicException('À implémenter');
+        return self::coefficient($nuit) === 150;
     }
 
     /**

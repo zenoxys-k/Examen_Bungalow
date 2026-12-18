@@ -58,6 +58,18 @@ Flight::route('GET /', fn () => page());
 
 // ===== ROUTE POST /devis (Kiady niveau 1, Ndroso niveau 2) =====
 
+Flight::route('POST /devis', function (): void {
+    $db = Base::ouvrir();
+    $demande = demande();
+    $jour = jourDuFormulaire();
+    $erreurs = Controle::erreurs($db, $demande, $jour);
+
+    page([
+        'saisie' => $demande,
+        'resultat' => ['erreurs' => $erreurs, 'lignes' => [], 'detail' => [], 'reservable' => false],
+        'message' => $erreurs === [] ? ['type' => 'ok', 'texte' => 'Demande acceptable.'] : null,
+    ]);
+});
 
 // ===== ROUTE POST /reserver (Ndroso niveau 3) =====
 
