@@ -41,7 +41,7 @@ Classes de `src/` et rôle de chacune :
 
 ## Table de décision de l'annulation
 
-| Jours avant l'arrivée | Hors haute saison | Haute saison |
+| Pénalité (%) | Hors haute saison | Haute saison |
 |---|---|---|
 | 0 % | 14 jours ou plus | 28 jours ou plus |
 | 30 % | 7 à 13 jours | 14 à 27 jours |
