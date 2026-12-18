@@ -107,4 +107,12 @@ Flight::route('POST /reserver', function (): void {
 
 // ===== ROUTE POST /annuler/@id (Kiady niveau 3) =====
 
+// R13, R14 : la route délègue les contrôles et calculs à Annulation.
+Flight::route('POST /annuler/@id', function ($id): void {
+    $db = Base::ouvrir();
+    $jour = jourDuFormulaire();
+    $r = Annulation::annuler($db, (int) $id, $jour);
+    page(['message' => ['type' => $r['ok'] ? 'ok' : 'erreur', 'texte' => $r['texte']]]);
+});
+
 Flight::start();
