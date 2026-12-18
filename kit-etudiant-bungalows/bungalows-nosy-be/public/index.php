@@ -64,10 +64,20 @@ Flight::route('POST /devis', function (): void {
     $jour = jourDuFormulaire();
     $erreurs = Controle::erreurs($db, $demande, $jour);
 
+    if ($erreurs !== []) {
+        page([
+            'saisie' => $demande,
+            'resultat' => ['erreurs' => $erreurs, 'lignes' => [], 'detail' => [], 'reservable' => false],
+            'message' => null,
+        ]);
+        return;
+    }
+
+    $devis = Devis::calculer($db, $demande, $jour);
     page([
         'saisie' => $demande,
-        'resultat' => ['erreurs' => $erreurs, 'lignes' => [], 'detail' => [], 'reservable' => false],
-        'message' => $erreurs === [] ? ['type' => 'ok', 'texte' => 'Demande acceptable.'] : null,
+        'resultat' => ['erreurs' => [], 'lignes' => Devis::lignes($devis), 'detail' => $devis['detail'], 'reservable' => true],
+        'message' => null,
     ]);
 });
 
