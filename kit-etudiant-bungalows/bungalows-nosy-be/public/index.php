@@ -83,6 +83,27 @@ Flight::route('POST /devis', function (): void {
 
 // ===== ROUTE POST /reserver (Ndroso niveau 3) =====
 
+Flight::route('POST /reserver', function (): void {
+    $db = Base::ouvrir();
+    $d = demande();
+    $jour = jourDuFormulaire();
+    $r = Reservation::reserver($db, $d, $jour);
+
+    if ($r['ok']) {
+        $acompte = number_format($r['devis']['acompte'], 0, ',', ' ');
+        $taxe = number_format($r['devis']['taxe'], 0, ',', ' ');
+        page(['message' => [
+            'type' => 'ok',
+            'texte' => "Réservation n° {$r['id']} enregistrée. Acompte versé : {$acompte} Ar. Taxe de séjour à payer sur place : {$taxe} Ar.",
+        ]]);
+        return;
+    }
+
+    page([
+        'saisie' => $d,
+        'resultat' => ['erreurs' => $r['erreurs'], 'lignes' => [], 'detail' => [], 'reservable' => false],
+    ]);
+});
 
 // ===== ROUTE POST /annuler/@id (Kiady niveau 3) =====
 
