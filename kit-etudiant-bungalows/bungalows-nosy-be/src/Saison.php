@@ -13,6 +13,8 @@ final class Saison
     private const MOYENNE_JUILLET_FIN = '07-14';
     private const MOYENNE_SEPTEMBRE_DEBUT = '09-16';
     private const MOYENNE_NOVEMBRE_FIN = '11-30';
+    private const NOEL_DEBUT = '12-24';
+    private const NOEL_FIN = '01-01';
 
     /**
      * Retourne le coefficient saisonnier d'une nuit (R5).
@@ -78,7 +80,13 @@ final class Saison
      */
     public static function contientHauteSaison(string $arrivee, string $depart): bool
     {
-        throw new \LogicException('À implémenter');
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            if (self::estHaute($nuit)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -88,6 +96,26 @@ final class Saison
      */
     public static function sejourMinimal(string $arrivee, string $depart): int
     {
-        throw new \LogicException('À implémenter');
+        $contientNoel = false;
+        $contientHauteSaison = false;
+
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            $moisJour = substr($nuit, 5);
+            if ($moisJour >= self::NOEL_DEBUT || $moisJour <= self::NOEL_FIN) {
+                $contientNoel = true;
+            }
+            if (self::estHaute($nuit)) {
+                $contientHauteSaison = true;
+            }
+        }
+
+        if ($contientNoel) {
+            return 5;
+        }
+        if ($contientHauteSaison) {
+            return 3;
+        }
+
+        return 1;
     }
 }
