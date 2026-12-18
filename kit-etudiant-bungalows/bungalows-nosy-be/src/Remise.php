@@ -7,6 +7,9 @@ use PDO;
 
 final class Remise
 {
+    private const LONGUE_DUREE_7_NUITS = 10;
+    private const LONGUE_DUREE_14_NUITS = 15;
+
     /**
      * Retourne le pourcentage de remise pour un long séjour (R8).
      *
@@ -14,7 +17,15 @@ final class Remise
      */
     public static function longueDuree(int $nuits): int
     {
-        throw new \LogicException('À implémenter');
+        // R8 : le taux augmente à partir de 7 puis de 14 nuits.
+        if ($nuits >= 14) {
+            return self::LONGUE_DUREE_14_NUITS;
+        }
+        if ($nuits >= 7) {
+            return self::LONGUE_DUREE_7_NUITS;
+        }
+
+        return 0;
     }
 
     /**
@@ -44,6 +55,7 @@ final class Remise
      */
     public static function montant(int $sousTotal, int $pct): int
     {
-        throw new \LogicException('À implémenter');
+        // R10 : l'ajout de 50 avant intdiv arrondit les demi-ariary vers le haut.
+        return intdiv($sousTotal * $pct + 50, 100);
     }
 }
