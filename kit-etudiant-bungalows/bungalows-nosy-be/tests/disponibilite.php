@@ -64,4 +64,25 @@ controle(
     Disponibilite::estLibre($db, 1, '2027-01-14', '2027-01-16')
 );
 
+controle(
+    'Vanille 2027-03-02 → 2027-03-04 est bloqué par la fermeture',
+    false,
+    Disponibilite::estLibre($db, 2, '2027-03-02', '2027-03-04')
+);
+controle(
+    'Vanille 2027-02-27 → 2027-03-01 part le jour de la fermeture',
+    true,
+    Disponibilite::estLibre($db, 2, '2027-02-27', '2027-03-01')
+);
+controle(
+    'Vanille 2027-03-08 → 2027-03-10 arrive le jour de la réouverture',
+    true,
+    Disponibilite::estLibre($db, 2, '2027-03-08', '2027-03-10')
+);
+controle(
+    'Vanille 2027-02-28 → 2027-03-10 englobe la fermeture',
+    false,
+    Disponibilite::estLibre($db, 2, '2027-02-28', '2027-03-10')
+);
+
 bilan();

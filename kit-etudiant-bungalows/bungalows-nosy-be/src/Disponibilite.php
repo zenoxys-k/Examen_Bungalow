@@ -14,16 +14,22 @@ final class Disponibilite
      */
     public static function estLibre(PDO $db, int $idBungalow, string $arrivee, string $depart, ?int $ignorerId = null): bool
     {
-        // Les bornes sont strictes : un départ le jour d'une arrivée ne partage aucune nuit.
-        $sql = "SELECT COUNT(*) FROM reservation
-                WHERE id_bungalow = :id_bungalow
-                  AND statut = 'CONFIRMEE'
-                  AND arrivee < :depart
-                  AND depart > :arrivee";
+        // R2 : bornes strictes, car le jour du départ ou de fin n'est pas une nuit occupée.
+        $conflitReservation = "SELECT COUNT(*) FROM reservation
+                              WHERE id_bungalow = :id_bungalow
+                                AND statut = 'CONFIRMEE'
+                                AND arrivee < :depart
+                                AND depart > :arrivee";
 
         if ($ignorerId !== null) {
-            $sql .= ' AND id <> :ignorer';
+            $conflitReservation .= ' AND id <> :ignorer';
         }
+
+        $sql = "SELECT ($conflitReservation) +
+                       (SELECT COUNT(*) FROM fermeture
+                        WHERE id_bungalow = :id_bungalow
+                          AND debut < :depart
+                          AND fin > :arrivee)";
 
         $requete = $db->prepare($sql);
         $parametres = [
