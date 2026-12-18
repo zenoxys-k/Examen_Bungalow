@@ -1,7 +1,7 @@
 # Notes du binôme
 
-**Binôme :** Prénom NOM (A) et Prénom NOM (B)
-**Groupe / classe :**
+**Binôme :** RAMERISON Kiady Ny Avotra et TIANARIVO Ndroso Zanaky Ny Aina
+**Groupe / classe :** P18 A / P18 A
 
 ## Répartition du travail
 
