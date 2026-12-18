@@ -8,6 +8,7 @@ use Bungalows\Base;
 use Bungalows\Annulation;
 use Bungalows\Controle;
 use Bungalows\Devis;
+use Bungalows\Recherche;
 use Bungalows\Reservation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -113,6 +114,25 @@ Flight::route('POST /annuler/@id', function ($id): void {
     $jour = jourDuFormulaire();
     $r = Annulation::annuler($db, (int) $id, $jour);
     page(['message' => ['type' => $r['ok'] ? 'ok' : 'erreur', 'texte' => $r['texte']]]);
+});
+
+Flight::route('POST /prochaine-arrivee', function (): void {
+    $db = Base::ouvrir();
+    $d = Flight::request()->data;
+    $arrivee = Recherche::prochaineArrivee(
+        $db,
+        (int) $d->id_bungalow,
+        (int) $d->nuits,
+        (string) $d->debut
+    );
+    page([
+        'message' => [
+            'type' => $arrivee === null ? 'erreur' : 'ok',
+            'texte' => $arrivee === null
+                ? "Aucune arrivée libre dans l'année."
+                : "Première arrivée libre : $arrivee",
+        ],
+    ]);
 });
 
 Flight::start();

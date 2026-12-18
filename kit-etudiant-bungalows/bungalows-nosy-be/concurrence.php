@@ -124,6 +124,7 @@ echo $nombre === 2 ? "DOUBLE RÉSERVATION !\n" : "Résultat inattendu.\n";
 $supprimer = $c1->prepare('DELETE FROM reservation WHERE id = :id');
 $supprimer->execute([':id' => $id1]);
 $supprimer->execute([':id' => $id2]);
+verifier('les réservations du premier scénario sont supprimées', 0, compterReservations($c1));
 
 echo "(b) Avec BEGIN IMMEDIATE\n";
 $c1->exec('BEGIN IMMEDIATE');
@@ -151,4 +152,7 @@ echo "Réservations confirmées : $nombre → ";
 echo $nombre === 1 ? "Une seule réservation : protégé\n" : "Résultat inattendu.\n";
 
 printf("Bilan : %d vérification(s), %d échec(s).\n", $total, $echecs);
+echo $echecs === 0
+    ? "OK - Démonstration de concurrence terminée.\n"
+    : "ÉCHEC - La démonstration a rencontré un problème.\n";
 exit($echecs === 0 ? 0 : 1);
