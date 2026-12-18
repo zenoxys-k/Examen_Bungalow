@@ -47,5 +47,5 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
 | 1 | `niveau-1` | Non trouvée dans les étiquettes Git |
-| 2 | `niveau-2` | Présente sur `ef4a689` ; niveau attribué à Ndroso dans todo.md |
+| 2 | `niveau-2` | Présente sur `ef4a689`|
 | 3 | `niveau-3` | Non posée à cette date |
