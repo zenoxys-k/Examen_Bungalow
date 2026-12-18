@@ -966,6 +966,20 @@ Crée tests/annulation.php (autoload + outil.php) :
 ```text
 [Colle d'abord le prompt de contexte de la section 4]
 
+CONTEXTE DU PROJET (valable pour toute la session)
+Projet PHP 8.1+ « Bungalows de Nosy Be » : Flight PHP 3 + SQLite (PDO). Dossier du projet = celui qui contient composer.json.
+Avant de coder, lis : tp-etudiant.md (règles R1 à R15), schema.sql, seed.sql, public/index.php, src/Base.php, src/Dates.php, app/views/accueil.php, et les classes déjà présentes dans src/ (leurs signatures font foi : ne les change pas).
+
+Règles de code :
+- Code simple, minimal, propre, commenté en français (un commentaire court par méthode, et la règle Rn appliquée).
+- namespace Bungalows ; classes « final » dans src/ (chargées par Composer) ; declare(strict_types=1) en tête de fichier.
+- Dates = texte AAAA-MM-JJ. Utilise Dates::lire, Dates::ecartJours, Dates::ajouter, Dates::nuits. Une nuit = la date du soir ; le jour du départ n'est PAS une nuit.
+- Montants = entiers (ariary). JAMAIS de float. Arrondi au plus proche (0,5 vers le haut) : intdiv(valeur * pourcentage + moitié_du_diviseur, diviseur).
+- La date du jour est toujours un PARAMÈTRE ($jour). Aucun date() dans une règle métier.
+- SQL : PDO avec paramètres liés, jamais de variable concaténée dans la requête.
+- Ne modifie QUE les fichiers que je te cite. Ne casse pas le code des autres classes.
+- À la fin, résume en 5 lignes ce que tu as fait et liste les cas limites que tu as gérés.
+
 TÂCHE : dans src/Annulation.php, implémente Annulation::annuler(PDO $db, int $id, string $jour): array qui retourne ['ok' => bool, 'texte' => string]. Dans l'ordre :
 1. Si $jour n'est pas une vraie date (Dates::lire) → refus « La date d'annulation est invalide. ».
 2. Réservation introuvable (SELECT préparé sur reservation.id) → refus « Réservation introuvable. ».
