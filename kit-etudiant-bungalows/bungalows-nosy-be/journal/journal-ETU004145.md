@@ -30,7 +30,11 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 11 | 18/12 14h09 | 2 | Contrôle R7 dans la procédure de demande (K2.4) | `3708cf9` | `tests/niveau2_minimal.php` : 6 contrôles OK | R7 et R2 peuvent se cumuler ; validation invalide arrêtée en amont |
 | 12 | 18/12 14h26 | 2 | Relecture R2.K et corrections des remises/tarifs | `34efedc` | `remise.php` : 22 ; `tarif.php` : 16 ; `devis.php` : 74 contrôles OK | Fidélité normalisée, taxe plafonnée, remises non cumulées ; arrondis entiers |
 | 13 | 18/12 14h35 | 2 | Suite à la relecture R2.N : corrections saison et contrôle | `ef4a689` | `tests/saison.php` : 32 contrôles OK ; contrôle R7/R2 vérifié en mémoire | Noël après une nuit haute, demande invalide et refus combinés vérifiés |
-| 14 | 18/12 15h31 | 0 | Création du journal individuel (K0.2) | `092bafa` | — (document) | Journal ajouté au dépôt ; cette mise à jour rétrospective sera enregistrée au prochain commit |
+| 14 | 18/12 15h31 | 0 | Création du journal individuel (K0.2) | `092bafa` | — (document) | Journal individuel créé ; son remplissage rétrospectif est dans `c6fba30` |
+| 15 | 18/12 15h42 | 2 | Mise à jour des notes et du journal jusqu'à Q5 | `c6fba30` | — (documentation) | Répartition, architecture, cas limites et réponses Q1 à Q5 consignés |
+| 16 | 18/12 15h52 | 3 | Calcul de la pénalité d'annulation (R13, R14, K3.2) | `9c33ae6` | `tests/annulation.php` : 24 contrôles OK | Seuils centralisés, arrondi entier et saison déterminée par la nuit d'arrivée |
+| 17 | 18/12 15h55 | 3 | Annulation logique en base et refus (K3.3) | `f0b61eb` | `tests/annulation.php` : 44 ; `tests/niveau3_scenarios.php` : 9 contrôles OK | Ligne conservée avec pénalité, remboursement et date d'annulation |
+| 18 | 18/12 15h57 | 3 | Route `POST /annuler/@id` (K3.4) | `2f2b5c3` | `php -l public/index.php` et POST invalide vérifiés avec `curl` | Route courte ; les contrôles restent dans `Annulation` |
 
 ## Relectures croisées
 
@@ -47,5 +51,5 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
 | 1 | `niveau-1` | Non trouvée dans les étiquettes Git |
-| 2 | `niveau-2` | Présente sur `ef4a689`|
-| 3 | `niveau-3` | Non posée à cette date |
+| 2 | `niveau-2` | Présente sur `ef4a689` ; niveau attribué à Ndroso dans `todo.md` |
+| 3 | `niveau-3` | Non posée à cette date ; étiquette à ajouter après le niveau 3 |

@@ -36,6 +36,8 @@ Classes de `src/` et rôle de chacune :
 | 3 | R7 | Séjour du 22 au 25 décembre : la nuit du 24 arrive après des nuits déjà hautes | Examiner toutes les nuits ; la nuit du 24 impose le minimum de 5 nuits | `tests/saison.php` |
 | 4 | R2 | Le séjour demandé commence le jour du départ d'une réservation ou finit le jour du début d'une fermeture | Les bornes strictes excluent le jour de départ/de fin ; réservations et fermetures sont interrogées séparément, sans jointure qui multiplie les lignes | `tests/disponibilite.php` |
 | 5 | R12 | Arrivée exactement 7 jours après le jour de référence | Appliquer 30 % du net ; le net entier n'est exigé que si l'écart est strictement inférieur à 7 jours | `tests/tarif.php` |
+| 6 | R15 | `BEGIN IMMEDIATE` échoue car un autre client détient le verrou | Retourner le refus « Le système est occupé » sans tenter `ROLLBACK`, puisqu'aucune transaction n'a commencé | `src/Reservation.php`, `concurrence.php` |
+| 7 | R13 | Annulation après l'arrivée mais avant le départ (Rasoa, 15 janvier) | Un nombre de jours négatif impose 100 % de pénalité ; la réservation reste en historique | `tests/annulation.php` |
 
 ## Table de décision de l'annulation
 
@@ -71,6 +73,14 @@ Classes de `src/` et rôle de chacune :
 
    Cas de test aux bornes retenus pour `pourcentage()` : `(13, false) = 30`, `(14, false) = 0`, `(6, false) = 70`, `(7, false) = 30`, `(27, true) = 30`, `(28, true) = 0`, `(3, true) = 100`, `(4, true) = 70`.
 
+6. **Pourquoi ne pas supprimer une réservation annulée ?** Un `DELETE` ferait perdre deux catégories d'informations : d'abord l'historique du séjour (client, bungalow, dates et montants enregistrés), ensuite les données comptables de l'annulation (date, pénalité et remboursement). Le changement de statut à `ANNULEE` conserve ces informations et permet à la disponibilité d'ignorer la réservation.
+
 ## Bogue le plus instructif
 
-Cinq lignes : le symptôme, la cause, la correction.
+**Kiady — R7 non appliquée par le contrôleur**
+
+- **Symptôme :** un séjour trop court en haute saison ou à Noël pouvait passer la procédure de demande.
+- **Cause :** le contrôle s'arrêtait à la validation et à la disponibilité sans comparer la durée au minimum saisonnier.
+- **Correction :** après validation, comparer les nuits à `Saison::sejourMinimal()` avant de vérifier la disponibilité.
+- **Vérification :** `tests/niveau2_minimal.php` couvre les minima de 3 et 5 nuits et le cumul avec un refus de disponibilité.
+- **Leçon :** respecter l'ordre de contrôle : les règles R7 et R2 ne s'exécutent qu'après une demande valide.
