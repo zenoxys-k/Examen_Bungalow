@@ -58,7 +58,16 @@ final class Saison
      */
     public static function prixNuit(int $prixBase, string $nuit): int
     {
-        throw new \LogicException('À implémenter');
+        $date = Dates::lire($nuit);
+        if ($date === null) {
+            throw new \InvalidArgumentException('Date de nuit invalide.');
+        }
+
+        $jourSemaine = (int) $date->format('N');
+        $weekend = in_array($jourSemaine, [5, 6], true) ? 120 : 100;
+        $saison = self::coefficient($nuit);
+
+        return intdiv($prixBase * $saison * $weekend + 5000, 10000);
     }
 
     /**
@@ -68,7 +77,12 @@ final class Saison
      */
     public static function detail(int $prixBase, string $arrivee, string $depart): array
     {
-        throw new \LogicException('À implémenter');
+        $detail = [];
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            $detail[] = [$nuit, self::prixNuit($prixBase, $nuit)];
+        }
+
+        return $detail;
     }
 
     /**
