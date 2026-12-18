@@ -35,6 +35,9 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 16 | 18/12 15h52 | 3 | Calcul de la pénalité d'annulation (R13, R14, K3.2) | `9c33ae6` | `tests/annulation.php` : 24 contrôles OK | Seuils centralisés, arrondi entier et saison déterminée par la nuit d'arrivée |
 | 17 | 18/12 15h55 | 3 | Annulation logique en base et refus (K3.3) | `f0b61eb` | `tests/annulation.php` : 44 ; `tests/niveau3_scenarios.php` : 9 contrôles OK | Ligne conservée avec pénalité, remboursement et date d'annulation |
 | 18 | 18/12 15h57 | 3 | Route `POST /annuler/@id` (K3.4) | `2f2b5c3` | `php -l public/index.php` et POST invalide vérifiés avec `curl` | Route courte ; les contrôles restent dans `Annulation` |
+| 19 | 18/12 16h06 | 3 | Réponse à Q6 et notes de niveau 3 | `794b516` | — (documentation) | Motifs de conservation de l'historique et des montants résumés |
+| 20 | 18/12 16h06–16h19 | 3 | Relecture R3.K : réservation sûre | `8c46a9a`, `5a4bd15`, `dbf10fd` | `tests/reservation.php` : 13 contrôles OK ; concurrence relue | Catches trop larges, test d'exception absent, fichier temporaire fixe |
+| 21 | 18/12 16h19 | 3 | Relecture R3.N : annulation et table de décision | `e4f79b6` | `tests/annulation.php` : 44 contrôles OK | Règles conformes ; en-tête de la table corrigé |
 
 ## Relectures croisées
 
@@ -44,7 +47,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|
 | 1 | — | R1.K (relecture de la disponibilité) non documentée dans les commits consultés | — |
 | 2 | `9fd7569`, `9e2fa80`, `256bfe3` ; `00a48d2`, `5779e32`, `3708cf9` | R2.K : fidélité/choix et taxe incomplets ; R2.N : R7 et son branchement incomplets | `34efedc`, `ef4a689` |
-| 3 | — | Relecture R3.K non réalisée/documentée à cette date | — |
+| 3.K | `8c46a9a`, `5a4bd15`, `dbf10fd` | Catches trop larges, pas de test d'exception, chemin temporaire partagé dans `concurrence.php` | Aucune correction de code documentée |
+| 3.N | `9c33ae6`, `f0b61eb`, `2f2b5c3` | Calculs et refus conformes ; en-tête de la table de décision rectifié | `e4f79b6` |
 
 ## Étiquettes de fin de niveau posées par moi
 
@@ -52,4 +56,4 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|
 | 1 | `niveau-1` | Non trouvée dans les étiquettes Git |
 | 2 | `niveau-2` | Présente sur `ef4a689` ; niveau attribué à Ndroso dans `todo.md` |
-| 3 | `niveau-3` | Non posée à cette date ; étiquette à ajouter après le niveau 3 |
+| 3 | `niveau-3` | Présente sur `e4f79b6` |

@@ -1,8 +1,8 @@
 # Journal d'usage de l'IA individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** RAMERISON Kiady Ny Avotra
+**Numéro étudiant :** ETU004145
+**Binôme avec :** TIANARIVO Ndroso Zanaky Ny Aina (ETU004331)
 
 ## Règle
 
@@ -18,16 +18,18 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
-| 1 | | | | | | | |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
+| 1 | 12h55–13h21 | Copilot SDK, modèle non consigné | Squelette, validation et route devis | Intégrée après relecture | Code et jeux d'essai ajustés | Exemple, validation et niveau 1 passés | `d748dbc`, `bbd4ee8`, `941708b`, `af97e63`, `4876ef3` |
+| 2 | 13h46–14h09 | Copilot SDK, modèle non consigné | Saisons, tarifs par nuit et séjour minimal | Intégrée puis corrigée après revue | Cas de bornes ajoutés | `saison.php`, `niveau2_minimal.php` | `ce1e42b`, `00a48d2`, `5779e32`, `3708cf9`, `ef4a689` |
+| 3 | 14h26–14h35 | Copilot SDK, modèle non consigné | Relecture des remises/tarifs et correction R7 | Corrections intégrées | Notes Q3–Q5 complétées | `remise.php`, `tarif.php`, `devis.php`, `saison.php` | `34efedc`, `ef4a689`, `c6fba30` |
+| 4 | 15h42–16h06 | Copilot SDK, modèle non consigné | Calcul et enregistrement des annulations, route et Q6 | Intégrée après tests | Règles, tests et notes complétés | `tests/annulation.php` : 44 ; scénarios : 9 | `9c33ae6`, `f0b61eb`, `2f2b5c3`, `794b516` |
+| 5 | 16h06–16h19 | Copilot SDK, modèle non consigné | Relecture de la réservation transactionnelle | Constats gardés, code non modifié | Revue et test ciblés | `tests/reservation.php` : 13 OK ; concurrence relue | `8c46a9a`, `5a4bd15`, `dbf10fd` |
+| 6 | 16h19–16h21 | Copilot SDK, modèle non consigné | Relecture de l'annulation et de sa table | Règles confirmées ; en-tête rectifié | Correction documentaire | `tests/annulation.php` : 44 OK | `e4f79b6` |
 
 ## Bilan personnel (trois à cinq lignes)
 
-1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré :
-2. Une chose comprise grâce à elle :
-3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
+1. Aucun calcul erroné retenu ; les réponses ont été confrontées aux tests.
+2. R14 : seule la nuit d'arrivée détermine le barème de pénalité.
+3. R13 : pénalité, remboursement et reste dû se calculent en entiers.
 
 ## Déclaration
 
