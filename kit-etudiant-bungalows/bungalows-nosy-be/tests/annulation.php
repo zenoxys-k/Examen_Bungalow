@@ -5,6 +5,8 @@ require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/outil.php';
 
 use Bungalows\Annulation;
+use Bungalows\Base;
+use Bungalows\Disponibilite;
 
 foreach ([
     [13, false, 30],
@@ -105,5 +107,85 @@ controle(
         '2027-02-03'
     )
 );
+
+$db = Base::enMemoire();
+$seed = file_get_contents(__DIR__ . '/../seed.sql');
+if ($seed === false) {
+    throw new RuntimeException('Impossible de lire seed.sql.');
+}
+$db->exec($seed);
+
+$refus = Annulation::annuler($db, 999, '2027-02-30');
+controle('date invalide prioritaire sur la réservation inconnue', false, $refus['ok']);
+controle('message pour une date invalide', "La date d'annulation est invalide.", $refus['texte']);
+
+$refus = Annulation::annuler($db, 999, '2026-12-27');
+controle('réservation inconnue refusée', false, $refus['ok']);
+controle('message pour une réservation inconnue', 'Réservation introuvable.', $refus['texte']);
+
+$rechercheRakoto = $db->prepare(
+    'SELECT id FROM reservation
+     WHERE nom_client = :nom_client AND arrivee = :arrivee AND depart = :depart'
+);
+$rechercheRakoto->execute([
+    ':nom_client' => 'Rakoto Andrianina',
+    ':arrivee' => '2027-01-10',
+    ':depart' => '2027-01-14',
+]);
+$idRakoto = (int) $rechercheRakoto->fetchColumn();
+$resultat = Annulation::annuler($db, $idRakoto, '2027-01-03');
+controle('annulation de Rakoto acceptée', true, $resultat['ok']);
+controle(
+    'message de confirmation formaté en milliers',
+    "Réservation n° $idRakoto annulée. Pénalité : 136 800 Ar. Remboursement : 200 Ar. Reste dû : 0 Ar.",
+    $resultat['texte']
+);
+
+$lectureRakoto = $db->prepare(
+    'SELECT id, statut, penalite, remboursement, annulee_le
+     FROM reservation WHERE id = :id'
+);
+$lectureRakoto->execute([':id' => $idRakoto]);
+$rakotoAnnule = $lectureRakoto->fetch(PDO::FETCH_ASSOC);
+controle('ligne de Rakoto conservée', true, $rakotoAnnule !== false);
+controle('statut ANNULEE conservé', 'ANNULEE', $rakotoAnnule['statut'] ?? null);
+controle('pénalité enregistrée', 136800, (int) ($rakotoAnnule['penalite'] ?? 0));
+controle('remboursement enregistré', 200, (int) ($rakotoAnnule['remboursement'] ?? 0));
+controle('date d’annulation enregistrée', '2027-01-03', $rakotoAnnule['annulee_le'] ?? null);
+controle(
+    'la ligne annulée ne bloque plus Ylang',
+    true,
+    Disponibilite::estLibre($db, 1, '2027-01-10', '2027-01-14')
+);
+
+$refus = Annulation::annuler($db, $idRakoto, '2027-01-03');
+controle('seconde annulation de Rakoto refusée', false, $refus['ok']);
+controle('message pour une réservation déjà annulée', 'Cette réservation est déjà annulée.', $refus['texte']);
+
+$rechercheRasoa = $db->prepare(
+    'SELECT id FROM reservation
+     WHERE nom_client = :nom_client AND arrivee = :arrivee AND depart = :depart'
+);
+$rechercheRasoa->execute([
+    ':nom_client' => 'Rasoa Miora',
+    ':arrivee' => '2027-01-14',
+    ':depart' => '2027-01-16',
+]);
+$idRasoa = (int) $rechercheRasoa->fetchColumn();
+foreach (['2027-01-16', '2027-01-17'] as $jour) {
+    $refus = Annulation::annuler($db, $idRasoa, $jour);
+    controle("annulation de Rasoa refusée le $jour", false, $refus['ok']);
+    controle(
+        "message séjour terminé le $jour",
+        'Séjour terminé : annulation impossible.',
+        $refus['texte']
+    );
+}
+
+$resultatRasoa = Annulation::annuler($db, $idRasoa, '2027-01-15');
+controle('annulation de Rasoa avant son départ acceptée', true, $resultatRasoa['ok']);
+$lectureRasoa = $db->prepare('SELECT penalite FROM reservation WHERE id = :id');
+$lectureRasoa->execute([':id' => $idRasoa]);
+controle('arrivée dépassée : pénalité de 100 %', 264000, (int) $lectureRasoa->fetchColumn());
 
 bilan();

@@ -83,6 +83,74 @@ final class Annulation
      */
     public static function annuler(PDO $db, int $id, string $jour): array
     {
-        throw new \LogicException('À implémenter');
+        if (Dates::lire($jour) === null) {
+            return ['ok' => false, 'texte' => "La date d'annulation est invalide."];
+        }
+
+        $lecture = $db->prepare(
+            'SELECT id, arrivee, depart, net, verse, statut
+             FROM reservation
+             WHERE id = :id'
+        );
+        $lecture->execute([':id' => $id]);
+        $reservation = $lecture->fetch(PDO::FETCH_ASSOC);
+
+        if ($reservation === false) {
+            return ['ok' => false, 'texte' => 'Réservation introuvable.'];
+        }
+        if ($reservation['statut'] === 'ANNULEE') {
+            return ['ok' => false, 'texte' => 'Cette réservation est déjà annulée.'];
+        }
+        if ($jour >= (string) $reservation['depart']) {
+            return ['ok' => false, 'texte' => 'Séjour terminé : annulation impossible.'];
+        }
+
+        $calcul = self::calculer($reservation, $jour);
+        $miseAJour = $db->prepare(
+            "UPDATE reservation
+             SET statut = 'ANNULEE',
+                 penalite = :penalite,
+                 remboursement = :remboursement,
+                 annulee_le = :annulee_le
+             WHERE id = :id AND statut = 'CONFIRMEE'"
+        );
+        $miseAJour->execute([
+            ':penalite' => $calcul['penalite'],
+            ':remboursement' => $calcul['remboursement'],
+            ':annulee_le' => $jour,
+            ':id' => $id,
+        ]);
+
+        if ($miseAJour->rowCount() !== 1) {
+            return [
+                'ok' => false,
+                'texte' => "La réservation a changé pendant l'annulation. Veuillez réessayer.",
+            ];
+        }
+
+        $texte = \sprintf(
+            'Réservation n° %d annulée. Pénalité : %s Ar. Remboursement : %s Ar. Reste dû : %s Ar.',
+            $id,
+            self::formaterMontant($calcul['penalite']),
+            self::formaterMontant($calcul['remboursement']),
+            self::formaterMontant($calcul['resteDu'])
+        );
+
+        return ['ok' => true, 'texte' => $texte];
+    }
+
+    /** Formate un montant en ariary sans conversion flottante (R13). */
+    private static function formaterMontant(int $montant): string
+    {
+        $texte = (string) $montant;
+        $groupes = [];
+
+        while (\strlen($texte) > 3) {
+            $groupes[] = substr($texte, -3);
+            $texte = substr($texte, 0, -3);
+        }
+        $groupes[] = $texte;
+
+        return implode(' ', array_reverse($groupes));
     }
 }
