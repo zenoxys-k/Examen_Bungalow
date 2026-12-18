@@ -71,4 +71,66 @@ controle(
     Validation::verifier($db, $demande, '2026-2-18')
 );
 
+$demande['id_bungalow'] = 1;
+$demande['arrivee'] = '2027-02-10';
+$demande['depart'] = '2027-02-13';
+$demande['adultes'] = 2;
+$demande['enfants'] = 1;
+controle(
+    'capacité Ylang dépassée par un enfant',
+    ['Capacité dépassée : 3 places demandées pour 2.'],
+    Validation::verifier($db, $demande, $jour)
+);
+
+$demande['id_bungalow'] = 2;
+$demande['enfants'] = 4;
+controle('capacité Vanille atteinte exactement', [], Validation::verifier($db, $demande, $jour));
+
+$demande['enfants'] = 5;
+controle(
+    'capacité Vanille dépassée par cinq enfants',
+    ['Capacité dépassée : 5 places demandées pour 4.'],
+    Validation::verifier($db, $demande, $jour)
+);
+
+$demande['adultes'] = 0;
+$demande['enfants'] = 1;
+controle(
+    'adulte obligatoire sans autre refus',
+    ['Il faut au moins un adulte.'],
+    Validation::verifier($db, $demande, $jour)
+);
+
+$demande['adultes'] = 2;
+$demande['enfants'] = 0;
+$demande['depart'] = '2027-03-13';
+controle(
+    'refus d’un séjour de 31 nuits',
+    ['Un séjour dure 30 nuits au plus.'],
+    Validation::verifier($db, $demande, $jour)
+);
+
+$demande['depart'] = '2027-03-12';
+controle('séjour de 30 nuits accepté', [], Validation::verifier($db, $demande, $jour));
+
+$demande['adultes'] = 0;
+$demande['enfants'] = 20;
+$demande['depart'] = '2027-03-13';
+controle(
+    'accumulation durée, adulte et capacité',
+    [
+        'Un séjour dure 30 nuits au plus.',
+        'Il faut au moins un adulte.',
+        'Capacité dépassée : 10 places demandées pour 4.',
+    ],
+    Validation::verifier($db, $demande, $jour)
+);
+
+$demande['id_bungalow'] = 99;
+controle(
+    'bungalow inconnu refusé seul',
+    ['Ce bungalow n\'existe pas.'],
+    Validation::verifier($db, $demande, $jour)
+);
+
 bilan();

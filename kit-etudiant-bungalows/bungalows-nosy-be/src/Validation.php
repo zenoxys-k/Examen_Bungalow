@@ -14,7 +14,31 @@ final class Validation
      */
     public static function verifier(PDO $db, array $demande, string $jour): array
     {
-        return self::verifierDates($demande, $jour);
+        $requete = $db->prepare('SELECT capacite FROM bungalow WHERE id = :id');
+        $requete->execute(['id' => $demande['id_bungalow']]);
+        $capacite = $requete->fetchColumn();
+        if ($capacite === false) {
+            return ['Ce bungalow n\'existe pas.'];
+        }
+
+        $erreurs = self::verifierDates($demande, $jour);
+        if ($erreurs !== []) {
+            return $erreurs;
+        }
+
+        if (Dates::ecartJours($demande['arrivee'], $demande['depart']) > 30) {
+            $erreurs[] = 'Un séjour dure 30 nuits au plus.';
+        }
+        if ($demande['adultes'] < 1) {
+            $erreurs[] = 'Il faut au moins un adulte.';
+        }
+
+        $places = $demande['adultes'] + intdiv($demande['enfants'] + 1, 2);
+        if ($places > (int) $capacite) {
+            $erreurs[] = "Capacité dépassée : {$places} places demandées pour {$capacite}.";
+        }
+
+        return $erreurs;
     }
 
     /**
