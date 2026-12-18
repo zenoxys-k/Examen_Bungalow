@@ -14,7 +14,28 @@ final class Disponibilite
      */
     public static function estLibre(PDO $db, int $idBungalow, string $arrivee, string $depart, ?int $ignorerId = null): bool
     {
-        // provisoire, remplacé par Ndroso
-        return true;
+        // Les bornes sont strictes : un départ le jour d'une arrivée ne partage aucune nuit.
+        $sql = "SELECT COUNT(*) FROM reservation
+                WHERE id_bungalow = :id_bungalow
+                  AND statut = 'CONFIRMEE'
+                  AND arrivee < :depart
+                  AND depart > :arrivee";
+
+        if ($ignorerId !== null) {
+            $sql .= ' AND id <> :ignorer';
+        }
+
+        $requete = $db->prepare($sql);
+        $parametres = [
+            ':id_bungalow' => $idBungalow,
+            ':arrivee' => $arrivee,
+            ':depart' => $depart,
+        ];
+        if ($ignorerId !== null) {
+            $parametres[':ignorer'] = $ignorerId;
+        }
+        $requete->execute($parametres);
+
+        return (int) $requete->fetchColumn() === 0;
     }
 }
