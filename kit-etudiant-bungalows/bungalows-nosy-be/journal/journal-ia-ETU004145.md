@@ -24,10 +24,13 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 4 | 15h42–16h06 | Copilot SDK, modèle non consigné | Calcul et enregistrement des annulations, route et Q6 | Intégrée après tests | Règles, tests et notes complétés | `tests/annulation.php` : 44 ; scénarios : 9 | `9c33ae6`, `f0b61eb`, `2f2b5c3`, `794b516` |
 | 5 | 16h06–16h19 | Copilot SDK, modèle non consigné | Relecture de la réservation transactionnelle | Constats gardés, code non modifié | Revue et test ciblés | `tests/reservation.php` : 13 OK ; concurrence relue | `8c46a9a`, `5a4bd15`, `dbf10fd` |
 | 6 | 16h19–16h21 | Copilot SDK, modèle non consigné | Relecture de l'annulation et de sa table | Règles confirmées ; en-tête rectifié | Correction documentaire | `tests/annulation.php` : 44 OK | `e4f79b6` |
+| 7 | 16h36 | Copilot SDK, modèle non consigné | Ajouter le formulaire et la route de recherche | Intégrée | Interface ajoutée selon les styles existants | `tests/recherche.php` : 4 OK ; POST HTTP vérifié | `4653df9` |
+| 8 | 16h40 | Copilot SDK, modèle non consigné | Vérifier et compléter la démonstration de concurrence | Intégrée après test | Nettoyage vérifié, verdict final ajouté | `php concurrence.php` : 9 OK | `7000306` |
+| 9 | 16h44 | Copilot SDK, modèle non consigné | Vérification globale, compléments Q7/bonus et tag | Intégrée | Notes, journaux et tag local actualisés | 257 contrôles, lint complet | — (à noter après commit) |
 
 ## Bilan personnel (trois à cinq lignes)
 
-1. Aucun calcul erroné retenu ; les réponses ont été confrontées aux tests.
+1. Une première recherche HTTP semblait vide à cause du filtre HTML ; un second contrôle a confirmé le devis.
 2. R14 : seule la nuit d'arrivée détermine le barème de pénalité.
 3. R13 : pénalité, remboursement et reste dû se calculent en entiers.
 

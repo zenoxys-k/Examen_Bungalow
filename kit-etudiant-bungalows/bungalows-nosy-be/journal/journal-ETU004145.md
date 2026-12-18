@@ -38,6 +38,9 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 19 | 18/12 16h06 | 3 | Réponse à Q6 et notes de niveau 3 | `794b516` | — (documentation) | Motifs de conservation de l'historique et des montants résumés |
 | 20 | 18/12 16h06–16h19 | 3 | Relecture R3.K : réservation sûre | `8c46a9a`, `5a4bd15`, `dbf10fd` | `tests/reservation.php` : 13 contrôles OK ; concurrence relue | Catches trop larges, test d'exception absent, fichier temporaire fixe |
 | 21 | 18/12 16h19 | 3 | Relecture R3.N : annulation et table de décision | `e4f79b6` | `tests/annulation.php` : 44 contrôles OK | Règles conformes ; en-tête de la table corrigé |
+| 22 | 18/12 16h36 | Bonus | Formulaire et route de recherche (KB.2) | `4653df9` | `tests/recherche.php` : 4 contrôles ; POST HTTP vérifié | Première arrivée libre affichée dans la page |
+| 23 | 18/12 16h40 | 3 | Vérification finale de `concurrence.php` | `7000306` | 9 contrôles OK | Deux réservations sans verrou ; une seule avec verrou |
+| 24 | 18/12 16h44 | Livraison | Vérification globale, Q7 et question bonus | — (à noter après commit) | 257 contrôles, lint PHP complet | NOTES et tag niveau 3 mis à jour |
 
 ## Relectures croisées
 
@@ -54,6 +57,6 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` |  |
+| 1 | `niveau-1` | Absente |
 | 2 | `niveau-2` | `ef4a689` |
-| 3 | `niveau-3` | `e4f79b6` |
+| 3 | `niveau-3` | `7000306` |

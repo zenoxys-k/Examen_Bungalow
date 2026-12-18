@@ -26,6 +26,7 @@ Classes de `src/` et rôle de chacune :
 - `Devis` : assemble les nuits, remises, taxe, total et acompte sans dupliquer les règles.
 - `Reservation` : contrôle puis enregistre une réservation dans une transaction sûre.
 - `Annulation` : calcule la pénalité, le remboursement et le reste dû, puis annule logiquement.
+- `Recherche` : cherche la première arrivée libre en réutilisant `Disponibilite`.
 
 ## Cas limites repérés (au moins 5)
 
@@ -38,6 +39,7 @@ Classes de `src/` et rôle de chacune :
 | 5 | R12 | Arrivée exactement 7 jours après le jour de référence | Appliquer 30 % du net ; le net entier n'est exigé que si l'écart est strictement inférieur à 7 jours | `tests/tarif.php` |
 | 6 | R15 | `BEGIN IMMEDIATE` échoue car un autre client détient le verrou | Retourner le refus « Le système est occupé » sans tenter `ROLLBACK`, puisqu'aucune transaction n'a commencé | `src/Reservation.php`, `concurrence.php` |
 | 7 | R13 | Annulation après l'arrivée mais avant le départ (Rasoa, 15 janvier) | Un nombre de jours négatif impose 100 % de pénalité ; la réservation reste en historique | `tests/annulation.php` |
+| 8 | Bonus A | Recherche de 2 nuits à Vanille le 27 février, départ le jour du début de la fermeture | Le jour du départ n'étant pas une nuit, cette arrivée reste libre | `tests/recherche.php` |
 
 ## Table de décision de l'annulation
 
@@ -74,6 +76,19 @@ Classes de `src/` et rôle de chacune :
    Cas de test aux bornes retenus pour `pourcentage()` : `(13, false) = 30`, `(14, false) = 0`, `(6, false) = 70`, `(7, false) = 30`, `(27, true) = 30`, `(28, true) = 0`, `(3, true) = 100`, `(4, true) = 70`.
 
 6. **Pourquoi ne pas supprimer une réservation annulée ?** Un `DELETE` ferait perdre deux catégories d'informations : d'abord l'historique du séjour (client, bungalow, dates et montants enregistrés), ensuite les données comptables de l'annulation (date, pénalité et remboursement). Le changement de statut à `ANNULEE` conserve ces informations et permet à la disponibilité d'ignorer la réservation.
+
+7. **Double réservation et verrou.** Sans verrou, les deux vérifications précèdent les insertions :
+
+   | Étape | Client A | Base | Client B |
+   |---|---|---|---|
+   | 1 | Vérifie : libre | Libre | |
+   | 2 | | Libre | Vérifie : libre |
+   | 3 | Insère | 1 réservation | |
+   | 4 | | 2 réservations | Insère |
+
+   `BEGIN IMMEDIATE` prend le verrou avant le contrôle : B ne peut pas commencer en même temps. Après le commit de A, la vérification de B voit la réservation et la refuse. *Réponse à faire valider par Ndroso.*
+
+**Question bonus.** Non. Le déclencheur protège les insertions contre les chevauchements, mais ne gère ni les fermetures, ni la validation, ni le calcul du devis. `BEGIN IMMEDIATE` sérialise le contrôle et l'insertion et permet un refus applicatif compréhensible ; le déclencheur reste une défense complémentaire.
 
 ## Bogue le plus instructif
 
